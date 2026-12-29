@@ -74,6 +74,7 @@ AiUtils client = AiUtils.of("ak-dev-YOUR_KEY",
 | `account`       | `me`, `profile`, `audit`, `notifications`, `markNotificationsRead`, `displayLabel` |
 | `vault`         | `tiers`, `get`, `subscribe`, `changeTier`, `cancel`, `resume`, `charges` |
 | `rag`           | `createCollection`, `listCollections`, `deleteCollection`, `ingest`, `search`, `corpora`, `searchCorpora`, `listDocuments`, `deleteDocument` |
+| `quantum`       | `backends`, `submitCircuit`, `getCircuit`, `anneal` |
 
 ## Streaming
 
@@ -128,6 +129,66 @@ Auto-retry on 429 and 5xx with exponential backoff (default 2 retries).
 TransactionList all = client.wallet.transactionsAutoPaginate(50);
 // all.transactions contains every page accumulated
 ```
+
+## Quantum
+
+Run quantum circuits and QUBO annealing on the DC API quantum surface.
+
+```java
+import io.aiutils.sdk.models.QuantumModels.*;
+
+// List backends with real availability + billing model
+QuantumBackendsResponse backends = client.quantum.backends();
+for (QuantumBackend b : backends.backends)
+    System.out.printf("%s: available=%b, billing=%s%n", b.name, b.isAvailable, b.costModel.billing);
+
+// Submit a circuit on a backend (default "local")
+QuantumGate h = new QuantumGate();
+h.type = "h";
+h.targets = List.of(0);
+
+QuantumGate cx = new QuantumGate();
+cx.type = "cx";
+cx.targets = List.of(0, 1);
+
+QuantumCircuitRequest req = new QuantumCircuitRequest();
+req.backend = "local";
+req.numQubits = 2;
+req.gates = List.of(h, cx);
+req.shots = 1024;
+
+QuantumCircuitResponse job = client.quantum.submitCircuit(req);
+System.out.println(job.jobId); // "job_abc123"
+
+// Fetch the result (status, counts, dt_consumed)
+QuantumCircuitJob result = client.quantum.getCircuit(job.jobId);
+System.out.println(result.status);   // "completed"
+System.out.println(result.result.counts);
+
+// Solve a QUBO on the local QAOA engine
+QuantumAnnealRequest annealReq = new QuantumAnnealRequest();
+annealReq.backend = "local";
+annealReq.qubo = List.of(List.of(-1, 2), List.of(2, -1));
+annealReq.p = 1;
+annealReq.topK = 1;
+QuantumAnnealResponse solution = client.quantum.anneal(annealReq);
+```
+
+Gate shape is `{ "type": "<gate>", "targets": [<qubit>, ...] }`. Allowed types: `h`, `x`, `rx`,
+`ry`, `rz`, `cx`, `zz` — `rx`/`ry`/`rz`/`zz` also carry an `angle`; `cx`/`zz` take two targets
+`[control, target]`. Qubit 0 is the rightmost bit of a counts key.
+
+### Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/v1/quantum/backends` | List backends with availability + billing model |
+| POST | `/v1/quantum/circuits` | Submit a circuit |
+| GET | `/v1/quantum/circuits/{job_id}` | Fetch a circuit job (status, counts, `dt_consumed`) |
+| POST | `/v1/quantum/anneal` | Solve a QUBO on the local QAOA engine |
+
+`local` is free; `pennylane` and `braket` are paid per shot. `braket` is unavailable until AWS
+credentials are configured. A malformed gate returns HTTP 422; an unavailable backend returns 503.
 
 ## License
 

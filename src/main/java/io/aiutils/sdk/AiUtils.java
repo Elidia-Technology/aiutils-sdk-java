@@ -25,6 +25,7 @@ public class AiUtils implements AutoCloseable {
     public final Rag rag;
     public final Audio audio;
     public final Messages messages;
+    public final Quantum quantum;
 
     public AiUtils(String apiKey) {
         this(apiKey, new AiUtilsOptions());
@@ -53,6 +54,7 @@ public class AiUtils implements AutoCloseable {
         this.rag = new Rag(transport);
         this.audio = new Audio(transport);
         this.messages = new Messages(transport);
+        this.quantum = new Quantum(transport);
     }
 
     public Account account() {
