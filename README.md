@@ -1,8 +1,5 @@
 # AiUtils Java SDK
 
-> **Build v1.0.0** — download `aiutils-sdk-1.0.0.jar` from the [GitHub Release](https://github.com/Elidia-Technology/aiutils-sdk-java/releases/tag/v1.0.0). Registry publishing (Maven Central) is planned for a later stage.
-
-
 Java client for the [AiUtils Developer API](https://developer.aiutils.io). Uses JDK 11+ `HttpClient` with Gson for JSON.
 
 ## Install
