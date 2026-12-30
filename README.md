@@ -4,18 +4,20 @@ Java client for the [AiUtils Developer API](https://developer.aiutils.io). Uses 
 
 ## Install
 
-### Maven
+> The package is not published to Maven Central yet — install from the GitHub source.
+
+```bash
+git clone https://github.com/Elidia-Technology/aiutils-sdk-java
+cd aiutils-sdk-java && mvn -q -DskipTests install
+```
+
+Then add the dependency to your project:
 ```xml
 <dependency>
     <groupId>io.aiutils</groupId>
     <artifactId>aiutils-sdk</artifactId>
-    <version>1.0.0</version>
+    <version>1.2.0</version>
 </dependency>
-```
-
-### Gradle
-```groovy
-implementation 'io.aiutils:aiutils-sdk:1.0.0'
 ```
 
 Requires Java 11+.

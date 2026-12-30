@@ -17,7 +17,7 @@ import java.util.Map;
 
 public class HttpTransport {
     private static final String API_VERSION = "2026-07-01";
-    private static final String SDK_VERSION = "1.0.0";
+    private static final String SDK_VERSION = "1.2.0";
 
     private final HttpClient httpClient;
     private final String baseUrl;
